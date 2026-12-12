@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="黄章衡在 2026 魔搭开发者大会的演讲精读。从一组生产流量看 SGLang 的统一前缀缓存、分布式一致性、HiSparse、分桶路由和推理仿真。">
+<title>同样约 93% 命中，排队为何少了 8 秒？ · SGLang 生产推理精读</title>
+<style>
+:root{--paper:#faf9f5;--ink:#242630;--body:#373a44;--muted:#5b616d;--accent:#514579;--line:#d4d1da;--teal:#176566;--soft:#eeedf5;--serif:"Songti SC","Noto Serif CJK SC","STSong",Georgia,serif;--sans:Inter,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;--number:Inter,"Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",Menlo,Consolas,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:24px}body{margin:0;color:var(--body);background:var(--paper);font:16px/1.86 var(--sans)}a{color:var(--accent);text-underline-offset:.22em;text-decoration-thickness:1px}a:hover{color:var(--teal)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #b46e26;outline-offset:3px}button{cursor:pointer;font-family:inherit}button:disabled{cursor:default}p,figure,dl{margin:0}.shell{width:min(1248px,100%);margin:0 auto;padding:0 clamp(17px,4.6vw,62px)}.skip{position:absolute;left:-10000px}.skip:focus{left:10px;top:8px;background:white;padding:6px;z-index:2}
+.mast{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--ink);padding:18px 0;color:var(--ink)}.brand{font-weight:700;font-size:14px;display:flex;align-items:center;gap:9px}.brand:before{content:"";width:13px;height:13px;background:var(--accent);border-radius:50% 50% 0 0}.mast-actions{display:flex;align-items:center;gap:16px;font-size:13px}.mast-actions button{border:1px solid var(--line);border-radius:4px;background:none;color:var(--accent);padding:6px 10px;font-size:13px}
+.hero{display:grid;grid-template-columns:1.18fr 1fr;gap:clamp(25px,4vw,68px);align-items:center;padding:clamp(30px,5vw,75px) 0 clamp(30px,4vw,56px)}.eyebrow,.stamp{font:600 12px/1.6 var(--mono),var(--sans);letter-spacing:.045em;color:var(--accent)}h1,h2,h3{color:var(--ink)}h1{font:650 clamp(37px,4.5vw,66px)/1.18 var(--serif);letter-spacing:-.055em;margin:13px 0 18px}h1 strong{color:var(--accent);font-weight:inherit}.lead{font-size:clamp(16px,1.4vw,18px);max-width:36em}.byline{margin-top:21px;font-size:13px;color:var(--muted)}.byline b{font-weight:600;color:var(--ink)}
+.chart{color:#fbf9ff;background:#302b42;border-radius:6px;padding:clamp(19px,2.5vw,32px);font-variant-numeric:tabular-nums}.chart h2{font:600 21px/1.45 var(--serif);color:#fff;margin:0}.chart figcaption{font-size:12px;color:#e0dce8;margin-top:13px}.chart figcaption a{color:#e6ddd7}.chart-legend{display:flex;gap:12px;flex-wrap:wrap;margin:13px 0 19px;font-size:12px;color:#efedf5}.dot{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:2px}.l1{background:#9ed5cc}.l2{background:#efc17c}.miss{background:#777387}.measure{margin:12px 0}.measure-label{display:flex;justify-content:space-between;gap:6px;font-size:13px;align-items:center}.measure-label b{color:#b5e0d7;font-weight:600}.bar{height:15px;display:flex;overflow:hidden;border-radius:2px;margin:3px 0}.bar i{display:block}.bar-note{font-size:12px;color:#ded9e8}.chart .bar-note{margin:2px 0 0}.chart-metrics{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-top:1px solid #666072;padding-top:13px;margin-top:19px}.chart-metrics b{font:600 clamp(22px,2.15vw,30px)/1.25 var(--number);color:#fff}.chart-metrics span{display:block;color:#e6e2ed;font-size:12px;margin-top:3px}.chart-metrics small{font-size:14px}
+.layout{display:grid;grid-template-columns:184px minmax(0,1fr);gap:clamp(28px,4.5vw,70px);border-top:1px solid var(--ink);padding:34px 0}.sidebar{position:sticky;top:22px;align-self:start;color:var(--muted);font-size:14px}.sidebar summary{cursor:pointer;font-weight:650;color:var(--ink)}.sidebar nav{display:grid;gap:1px;border-left:1px solid var(--line);padding-left:13px;margin:13px 0}.sidebar a{text-decoration:none;line-height:1.45;padding:6px 0}.sidebar a:hover,.sidebar a[aria-current="location"]{text-decoration:underline;color:var(--teal)}article{min-width:0;max-width:838px}article section{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:30px}article section:last-child{border:none;margin-bottom:0}article h2{font:650 clamp(24px,2.7vw,34px)/1.42 var(--serif);margin:4px 0 13px;letter-spacing:-.025em}article h3{font-size:18px;margin:18px 0 3px;line-height:1.6}article p{margin:8px 0 13px}article strong{color:var(--ink);font-weight:650}.source{color:var(--muted);font-size:13px;line-height:1.7}.key{border-left:3px solid var(--accent);background:var(--soft);padding:10px 15px;margin:14px 0}.key p{margin:0}code{font:93% var(--mono);overflow-wrap:anywhere}
+.table-wrap{overflow-x:auto;margin:14px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.63}th,td{text-align:left;vertical-align:top;padding:9px 10px;border-bottom:1px solid var(--line)}thead th{background:#ebeaf2;color:#342c49}tbody th{color:var(--ink);font-weight:650;min-width:70px}.num{font-variant-numeric:tabular-nums}dt{font-weight:650;color:var(--ink)}dd{margin:0 0 11px}
+.flow-demo{border:1px solid #cdc9da;border-radius:5px;background:#f3f2f7;padding:17px 20px;margin:16px 0}.flow-demo h3{margin:0 0 5px}.controls{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}.controls button{border:1px solid #9692a6;border-radius:3px;color:#3f3d50;background:transparent;font-size:13px;padding:5px 9px}.controls button[aria-pressed=true]{color:#fff;background:var(--accent);border-color:var(--accent)}.pieces{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:10px 0}.piece{padding:8px 9px;border-radius:3px;color:#342841}.piece strong,.piece span{display:block}.piece span{font-size:13px}.device{background:#d6ebe4}.host{background:#f4e4c5}.network{background:#dcd8eb}.flow-demo figcaption{font-size:14px;color:#363345}.flow-demo p{font-size:13px;color:var(--muted);margin:0}.ruler{font-variant-numeric:tabular-nums}footer{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:13px;border-top:1px solid var(--line);padding:16px 0 28px}
+@media(max-width:930px){.layout{grid-template-columns:150px minmax(0,1fr);gap:26px}.hero{gap:22px}.chart{padding:18px}.chart-legend{gap:9px}}
+@media(max-width:730px){.hero{grid-template-columns:1fr;padding:26px 0;gap:22px}h1{font-size:clamp(36px,7.6vw,48px)}.layout{display:block;padding:15px 0 26px}.sidebar{position:static;margin-bottom:22px}.sidebar nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 12px}.chart{max-width:520px}.byline{margin-top:13px}.mast-actions{gap:8px}.brand{font-size:13px}.chart-metrics b{font-size:27px}.table-wrap th,.table-wrap td{padding:8px 6px}.flow-demo{padding:13px 12px}.piece{padding:7px 6px}article section{padding-bottom:18px;margin-bottom:22px}}
+@media(max-width:370px){.mast-actions{font-size:12px}.chart-legend{gap:7px}.controls button{font-size:12px;padding:4px 5px}.piece span{font-size:12px}}
+@media print{@page{margin:15mm}body{background:white;color:black;font-size:10.5pt}.shell{width:100%;max-width:none;padding:0}.mast-actions,.skip,.sidebar,.controls,footer a{display:none}.hero,.layout{display:block;padding:14px 0}.hero h1{font-size:28pt}.hero h1 br{display:none}.lead{font-size:12pt}.chart{margin:12px 0 0;color:#15131c;background:white;border:1px solid #999;padding:12px;break-inside:avoid}.chart h2,.chart span,.chart .bar-note,.chart b,.chart figcaption,.chart figcaption a,.measure-label b{color:#222}.chart-legend,.chart-metrics{margin:4px 0}.chart-metrics{padding-top:4px}.chart-legend,.bar,.piece{print-color-adjust:exact;-webkit-print-color-adjust:exact}.measure{margin:4px 0}.chart-metrics b{font-size:16pt}.bar{height:9px}.byline{margin-top:7px}article{max-width:none}article section{margin:0 0 14px;padding:0 0 10px}article h2{font-size:17pt}h2,h3,dt{break-after:avoid}tr,.key,.flow-demo{break-inside:avoid}.table-wrap{overflow:visible}.flow-demo{padding:10px}.source{font-size:9pt}a{color:inherit}}
+</style></head>
+<body id="top"><a class="skip" href="#prefix">跳到正文</a><div class="shell">
+<header class="mast"><div class="brand">魔搭开发者大会 · 演讲精读</div><div class="mast-actions"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT1a19e75f73bc4f07897eb0b24d145c3e">原始录音 ↗</a><button type="button" id="print">打印</button></div></header>
+<main><div class="hero"><div><div class="eyebrow">AI INFRA ／ SGLang 生产推理</div><h1>同样约 93% 命中，<br><strong>排队为何少了 8 秒？</strong></h1>
+<p class="lead">同一段对话历史，留在显存里就能接着算，放在主存里要先搬回来，放在远端还要过网络。黄章衡用一组线上流量解释了缓存命中以后，用户还在等什么。</p>
+<p class="byline"><b>《SGLang Production Serving 核心演进与技术蓝图》</b><br>黄章衡 · SGLang 维护者、阿里云 Tair KVCache 技术专家<br>2026 年 12 月 12 日 · 上海 · 录音 16 分 38 秒</p></div>
+<figure class="chart" aria-labelledby="chart-title"><h2 id="chart-title">同样的硬件配置，缓存命中在哪里？</h2>
+<div class="chart-legend"><span><i class="dot l1"></i>L1 显存</span><span><i class="dot l2"></i>L2 主存</span><span><i class="dot miss"></i>其余</span></div>
+<div class="measure"><div class="measure-label"><span>基线 · 显存保留副本</span><b>L1 命中 42.83%</b></div><div class="bar" role="img" aria-label="基线，显存命中 42.83%，主存命中 50.27%，其余 6.90%。"><i class="l1" style="width:42.83%"></i><i class="l2" style="width:50.27%"></i><i class="miss" style="width:6.9%"></i></div><p class="bar-note">L2 命中 50.27% · 两层合计 93.10%</p></div>
+<div class="measure"><div class="measure-label"><span>优化 · 显存按页分片</span><b>L1 命中 83.31%</b></div><div class="bar" role="img" aria-label="分片，显存命中 83.31%，主存命中 9.62%，其余 7.07%。"><i class="l1" style="width:83.31%"></i><i class="l2" style="width:9.62%"></i><i class="miss" style="width:7.07%"></i></div><p class="bar-note">L2 命中 9.62% · 两层合计 92.93%</p></div>
+<div class="chart-metrics"><div><b>14.64 <small>秒</small></b><span>基线 · 平均预填充排队</span></div><div><b>6.42 <small>秒</small></b><span>分片 · 平均预填充排队</span></div></div>
+<figcaption>按输入词元统计命中率。数据来自 GLM-5.2-NVFP4 的两个三小时流量窗口。<a href="#parallel">测试条件与读法 ↓</a></figcaption></figure></div>
+<div class="layout"><details class="sidebar" open><summary>本篇目录</summary><nav aria-label="本篇目录"><a href="#prefix">前缀从哪里续算</a><a href="#tiers">三层缓存怎样连</a><a href="#parallel">多卡怎样分、怎样等</a><a href="#pd">跨机只传缺的 KV</a><a href="#sparse">稀疏注意力的热区</a><a href="#router">路由器怎样选机器</a><a href="#next">会话编排与仿真</a></nav></details>
+<article>
+<section id="prefix"><div class="stamp">00:00–04:00 ／ 统一前缀树</div><h2>相同的文字，能从哪个位置接着算？</h2>
+<p>用户上传一篇长文，刚做完摘要，又追问其中一个数字。第二次请求带回了原文和上轮对话。如果引擎能找回上次处理这段前缀时留下的状态，就可以省下一段预填充（Prefill）。对标准注意力而言，这些状态主要是每层为历史词元算好的键和值，合称 <strong>KV cache</strong>。</p>
+<p>混合架构让「找回」这件事复杂起来。全注意力、滑动窗口和循环层需要的历史不同。SGLang 用 <strong>Unified Radix Cache</strong> 让它们共用一棵按词元组织的前缀树。树给出候选续算位置，由模型实际使用的各个组件检查自己需要的数据是否齐全。</p>
+<div class="table-wrap"><table><thead><tr><th scope="col">模型组件</th><th scope="col">在位置 n 续算，需要保留什么？</th></tr></thead><tbody>
+<tr><th scope="row">FULL</th><td>从开头到 n 的完整前缀路径，以及对应的可复用状态。</td></tr>
+<tr><th scope="row">SWA</th><td>以 n 结尾的连续滑动窗口。更早的窗口数据可以释放，前缀树上的节点仍可保留。</td></tr>
+<tr><th scope="row">MAMBA</th><td>与 n 对应的循环状态检查点。开始续算时，先把共享检查点复制到当前请求的私有槽位，再更新它。</td></tr>
+</tbody></table></div>
+<p>项目文档里的例子到达了节点 n4，但 n3 和 n4 都有组件检查未通过，最终从最近一次全部通过的 n2 续算。DeepSeek-V4 的 C4、C128 压缩缓存又有不同处理：它们作为附属数据跟随源池的索引保存、搬运，共享同一个前缀身份。讲者还提到以 Rust 实现树核心的探索，目的是减少长会话里反复匹配、锁定和淘汰节点的 CPU 开销。</p>
+<p class="source">参见 <a href="https://www.lmsys.org/blog/2026-08-11-unified-radix-cache/">Unified Radix Cache 的组件规则与 n2/n4 示意</a>、<a href="https://www.modelscope.cn/DevCon2026">大会正式议程</a>。</p></section>
+<section id="tiers"><div class="stamp">04:00–05:00 ／ 缓存层级</div><h2>先决定哪些状态能用，再决定去哪里取</h2>
+<p>HiCache 把可复用的状态延伸到三个层级。<strong>L1 是 GPU 显存</strong>，离计算最近；<strong>L2 是主机内存</strong>，空间较大，命中后仍要把数据恢复到 GPU；<strong>L3 是外部存储</strong>，可以是本地 SSD，也可以是跨实例共享的存储池。多个请求共享一段长前缀时，L3 能让它在一台机器把它淘汰后继续被复用。</p>
+<h3>两种部署，主存扮演不同角色</h3>
+<p>走 HiCache 分层路径时，数据经主存往返于 GPU 和 L3。主存充足，可以留下常用页面；也可以采用 <code>buffer_only</code> 模式，让较小的主存池专门中转，数据写入外部存储后便可回收暂存空间。</p>
+<p>采用 <strong>External Linker</strong> 时，统一前缀树直接对接外部存储，例如 Mooncake，逻辑上省去独立的 L2 缓存层。这条路径适合已有共享存储池的部署，实际搬运速度取决于后端与互连。读一个 L3 命中时，应同时算两笔账：省去了多少前缀计算，取回它又要等多久。</p>
+<p class="source">参见 <a href="https://www.sglang.io/blog/hicache">HiCache 数据路径与 Host 缓冲模式</a>、<a href="https://github.com/sgl-project/sglang/blob/main/docs/cookbook/autoregressive/DeepSeek/DeepSeek-V4.mdx">SGLang 部署手册的 External Linker 一节</a>。</p></section>
+<section id="parallel"><div class="stamp">05:00–08:00 ／ 上下文并行与流水线并行</div><h2>多张卡共用一段历史，哪些页该留在谁手里？</h2>
+<h3>CP 按页分工，让同样大的显存装下更多历史</h3>
+<p>上下文并行（CP）把处理长输入的工作分给多张卡。以两张卡为例，双方看到的逻辑页号相同，但偶数页归一方，奇数页归另一方。备份和恢复时，各自只搬自己负责的页；算到某一层的注意力，再临时聚合这一层需要的完整前缀。在原先会重复存放 MLA 潜在 KV 的部署中，这样能把显存腾给更多有用的页面。</p>
+<p><strong>开篇图的测试条件。</strong>两组都用 GLM-5.2-NVFP4、TP4/CP4，各有两台预填充引擎，每台使用 4 张 GB300；每个引擎的目标主存缓存预算同为 960 GB。每组在三小时窗口中记录约 2.45 万个可归因请求，平均输入约 13.6 万至 13.7 万词元。显存和主存的合计命中率从 <span class="num">93.10%</span> 变为 <span class="num">92.93%</span>，但显存承接的份额大幅上升。</p>
+<p>用户感知到的差别藏在排队里。平均预填充排队从 <b>14.64 秒降到 6.42 秒</b>，平均前向计算从 3.15 秒降到 2.16 秒。前者少了 8.22 秒。两项均值各自按其观测请求统计，首词元延迟（TTFT）应单独读取。</p>
+<h3>PP 对齐的是处理顺序，各阶段可以在不同时间到达</h3>
+<p>流水线并行（PP）按模型层切分。假设阶段 0 看到备份 A 完成，B 仍在传；阶段 1 稍晚检查时，A、B 都已完成。如果阶段 1 把两项都确认并解锁，两边就会对哪些页可以淘汰作出不同判断。</p>
+<p>在 <code>pp_sync</code> 方案中，首阶段先在自己的张量并行（TP）组内统一进度，再把本轮可处理的队列项数向后传。首阶段确认一项，后面的阶段也只处理 A，把提前完成的 B 留给下一轮。若某个阶段自己的 A 还没传完，它就等 A 完成后再记账。这样既保留异步搬运，也让各阶段采用相同的缓存决定。</p>
+<p class="source">实测配置、分层命中数据与 A/B 确认示例见 <a href="https://www.lmsys.org/blog/2026-11-02-hicache-distributed-serving/">黄章衡等《HiCache Across Multi-Parallelism and Distributed Serving》</a>。</p></section>
+<section id="pd"><div class="stamp">08:00–09:23 ／ 跨实例复用</div><h2>D 已有 8K 历史，12K 的输入还要传多少？</h2>
+<p>预填充实例 P 负责读提示词，解码实例 D 负责逐步生成。P 命中前缀能省计算，D 也需要同一段历史才能开始生成。D 若保留了上一轮的前缀，就可以先告诉 P 自己能恢复到哪里，让 P 只发送缺少的后缀。</p>
+<figure class="flow-demo"><h3>换一换 D 端的缓存，看跨机流量怎样变</h3><p>沿用项目文档的全注意力示例。输入分成 A、B、C 三段，每段 4K 词元。</p>
+<div class="controls" role="group" aria-label="选择解码端的缓存状态"><button type="button" data-state="cold" aria-pressed="false">无本地缓存</button><button type="button" data-state="gpu" aria-pressed="false">仅显存有 A</button><button type="button" data-state="both" aria-pressed="true">显存 A ＋ 主存 B</button></div>
+<div class="pieces"><div class="piece device"><strong>A · 4K</strong><span>显存已就绪</span></div><div class="piece host"><strong>B · 4K</strong><span>从主存恢复</span></div><div class="piece network"><strong>C · 4K</strong><span>从 P 跨机传入</span></div></div>
+<figcaption aria-live="polite" id="transfer">仅 C 跨机，对应 4K 词元的 KV。D 等待本地的 B 恢复、远端的 C 到齐，然后开始生成。</figcaption></figure>
+<p>同一份 L3 缓存还要能被另一种切卡方式读懂。讲者用 TP4/PP2 写、TP2/PP1 读作例子。做法是给数据块标记前缀、模型层范围和 KV 头组等全局坐标；读端按自己的分区组合所需块。两端须使用兼容的模型、精度和布局。这样的坐标比写入者的进程编号更有用，因为换一种并行配置，编号指的那一份数据也会变。</p>
+<p class="source">参见 <a href="https://www.lmsys.org/blog/2026-11-02-hicache-distributed-serving/">统一 KV 布局与 D 端前缀复用示例（图 4、图 5）</a>。</p></section>
+<section id="sparse"><div class="stamp">09:23–11:10 ／ HiSparse 与长上下文解码</div><h2>这一轮只读一小部分，整段历史放在哪里？</h2>
+<p>稀疏注意力每一步只挑一部分历史词元参与计算。即使算得少，只要完整历史仍占着显存，长请求一多，GPU 就会先遇到容量限制。<strong>HiSparse 保留主存中的完整历史，在 GPU 维护一个较小的热区。</strong>索引器选好本步要读的位置后，系统检查哪些已经在热区，给缺少的条目腾出位置，只把这些条目调入显存。</p>
+<p>讲者举例说，每个请求可只在设备上保留约 8K 至 16K 个词元位置的 KV。热区容量与每步选择的词元数是两个参数。例如项目文档的一组配置每步选 2,048 个位置，热区留出 4,096 个槽位，前几步反复用到的条目就有机会继续留在 GPU。</p>
+<p>并发量决定这笔交换是否划算。在项目组的 GLM-5.1-FP8 对照中，8 张 H200 上使用 32K 输入、8K 输出，以及预填充与解码同机部署。低并发时，缺页调入会增加开销；并发达到 256 个请求时，能同时留在设备上的请求变多，生成吞吐超过基线的 3 倍。</p>
+<h3>为什么讲者把它和 MiniMax M4 放在一起讲？</h3>
+<p>两者都让 GPU 保存热数据。HiSparse 示例从主存取缺页；MiniMax M4 的 <strong>MSA2 与 MFlashKV</strong> 把大量冷 KV 放到 SSD。M4 的索引器提前两层选出后面要访问的块，使 SSD 读取可以与中间层计算重叠。冷层越远，提前知道「接下来要读什么」就越值钱。</p>
+<p class="source">机制与测量见 <a href="https://www.lmsys.org/blog/2026-04-10-sglang-hisparse/">HiSparse 项目报告</a>。M4 的提前选块与存储设计见 <a href="https://www.minimax.io/blog/mflashkv-open">MiniMax 的 MFlashKV 技术说明</a>。</p></section>
+<section id="router"><div class="stamp">11:10–12:45 ／ sgl-router</div><h2>同一请求，P 和 D 可以有不同的最优去处</h2>
+<p>这段演讲的关键词是<strong>分桶</strong>。服务可以按请求长度、上下文容量及服务目标，把推理实例编成不同的组。路由器先找能容纳请求的桶，再从其中选具体实例。长上下文桶可以配更多 KV 空间；短请求只需进入能及时完成它的那组资源。</p>
+<p><strong>选 P，要估算多久能把提示读完。</strong>已有的前缀越长，剩余计算通常越少，但恢复 L3 数据需要时间，实例也可能已经排了长队。讲者把排队、剩余预填充工作与 L3 获取耗时放在一起考虑。公开实现为预填充组提供缓存感知策略，也使用待处理的未缓存词元数、预估排队时间等负载信号。</p>
+<p><strong>选 D，要给后续生成留下余量。</strong>两个实例即使排着同样多的请求，若一个主要处理长对话，两者的 KV 空间压力也会不同。解码组可按等待与运行请求数、KV 占用等信号选实例。如此一来，P 的前缀复用机会和 D 的持续生成能力都能进入决策。</p>
+<p class="source">路由顺序、桶配置和 P/D 策略见 <a href="https://github.com/sgl-project/sglang/blob/main/sgl-router/ARCHITECTURE.md">sgl-router 架构文档</a>。</p></section>
+<section id="next"><div class="stamp">12:45–16:38 ／ 技术蓝图</div><h2>让系统知道下一轮请求可能从哪里来</h2>
+<p><strong>显存与主存的资源池。</strong>讲者展望把多处 HBM 和主机内存纳入统一的缓存资源池，同时保持不同业务之间的隔离。如果路由器知道哪些缓存可以共享、哪些只能在本业务内使用，就有机会把请求送到数据附近，省掉跨节点恢复历史的时间。</p>
+<p><strong>面向会话的编排。</strong>长对话里，主任务、子任务和工具调用常共享一段历史，但它们下一次使用这段历史的时间不同。等待慢工具返回的分支可以暂时降到冷层，即将续写的主分支值得优先留在显存。SGLang 已在统一前缀树的淘汰策略中引入会话引用；跨路由器与引擎协调保留、降层和预取，是团队继续探索的方向。演讲也把这类策略优化列为可以与高校合作的问题。</p>
+<h3>用 HiSim 筛选调度方案，再回到真实硬件</h3>
+<p>结尾讨论了怎么缩短推理系统自身的开发周期。<strong>HiSim</strong> 在 CPU 上运行调度与缓存逻辑，用按硬件校准的延迟模型代替 GPU 前向计算。这样可以重放同一批请求，比较换一个缓存策略后，排队、前缀复用与首词元延迟如何变化。</p>
+<p>录音提到的 <strong>5%–10%</strong> 是仿真与实测的误差量级。一个有明确口径的公开结果来自 v0.5.20：在该版本评估的服务轨迹中，多数轨迹的 TTFT 预测误差在约 6% 以内，最长的 32K–128K 轨迹可到约 10%。换模型、硬件或流量，延迟模型也要重新校准。</p>
+<p>团队还规划了 <strong>Live Update</strong> 和一套实验流程。改调度代码时可以复用已驻留的权重，按改动范围选择需要重建的部分；修改算子后，再到开发 GPU 上验证数值与速度。HiSim 用于比较候选方案，开发 GPU 用于快速迭代，真实集群承担最后的性能验证。这样，「秒级」指向特定开发改动的周转时间，硬件实验也有了更明确的问题可测。</p>
+<p class="source">参见 <a href="https://github.com/sgl-project/sglang/issues/45189">会话感知 KV 编排提案</a>、<a href="https://github.com/sgl-project/sglang/releases/tag/v0.5.20">仿真器的版本评测</a>、<a href="https://github.com/sgl-project/sglang/issues/55340">HiSim、Live Update 与集群验证路线图</a>。</p>
+<div class="key"><p><strong>读这场分享，可以沿着一个词元追下去。</strong>先看历史是否完整到足以续算，再看它在哪一层、归哪张卡；轮到解码，只传接收端缺的部分。一次命中究竟省了多少等待，要把这条路走完才知道。</p></div></section>
+</article></div></main><footer><span>2026 魔搭开发者大会 · AI Infra</span><a href="#top">回到页首 ↑</a></footer></div>
+<script>
+const transferStates = {
+  cold: {
+    locations: ['network', 'network', 'network'],
+    description: 'A、B、C 全部跨机，共 12K 词元的 KV。D 收到完整历史后开始生成。'
+  },
+  gpu: {
+    locations: ['device', 'network', 'network'],
+    description: 'A 已在 D 的显存，B 和 C 跨机，共 8K 词元的 KV。D 收齐这两段就能开始生成。'
+  },
+  both: {
+    locations: ['device', 'host', 'network'],
+    description: '仅 C 跨机，对应 4K 词元的 KV。D 等待本地的 B 恢复、远端的 C 到齐，然后开始生成。'
+  }
+};
+const labels = { device: '显存已就绪', host: '从主存恢复', network: '从 P 跨机传入' };
+const buttons = document.querySelectorAll('[data-state]');
+const pieces = document.querySelectorAll('.piece');
+function showTransfer(state) {
+  const example = transferStates[state];
+  example.locations.forEach((location, index) => {
+    pieces[index].className = 'piece ' + location;
+    pieces[index].querySelector('span').textContent = labels[location];
+  });
+  buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.state === state)));
+  document.getElementById('transfer').textContent = example.description;
+}
+buttons.forEach(button => button.addEventListener('click', () => showTransfer(button.dataset.state)));
+document.getElementById('print').addEventListener('click', () => window.print());
+</script></body></html>

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light"><meta name="description" content="Daniel Han 在 2026 魔搭开发者大会的演讲精读。拆解 Qwen4 的稀疏注意力、专家路由、条件记忆与本地量化实测。">
+<title>Qwen4 如何省下每一步推理？｜Daniel Han 演讲精读</title>
+<style>
+:root{--ink:#182e29;--green:#0e594e;--muted:#526962;--paper:#faf9f4;--line:#cbd3ca;--orange:#954423;--serif:'Songti SC','STSong','Noto Serif CJK SC',Georgia,serif;--sans:Inter,'PingFang SC','Microsoft YaHei',sans-serif;--mono:'IBM Plex Mono',Menlo,monospace}
+*{box-sizing:border-box}html{scroll-padding-top:28px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.85 var(--sans);-webkit-font-smoothing:antialiased}.page{max-width:1200px;margin:auto;padding:0 46px}a{color:var(--green);text-underline-offset:4px}a:hover{color:var(--orange)}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #ce762d;outline-offset:3px}.mast{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--ink);padding:19px 0;gap:12px}.mast b{font-size:15px}.mast b:before{content:'';display:inline-block;width:12px;height:12px;background:var(--green);margin-right:10px;vertical-align:0}.mast a,.mast button{font:13px var(--sans);color:var(--green)}button{cursor:pointer}.mast button{background:none;border:1px solid var(--line);padding:8px 12px;border-radius:4px;margin-left:14px}.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:50px;align-items:center;padding:62px 0 48px}.tag,.when{font:600 12px/1.6 var(--mono),var(--sans);color:var(--orange);letter-spacing:.055em}.hero h1{font:650 clamp(36px,5.3vw,75px)/1.13 var(--serif);letter-spacing:-.047em;margin:14px 0 20px}.hero h1 em{color:var(--green);font-style:normal}.lead{font:18px/1.85 var(--sans);margin:0;max-width:37em}.by{font-size:13px;color:var(--muted);margin:20px 0 0}.fig{background:#173e35;color:#f6f8ec;padding:26px 28px;border-radius:5px;margin:0}.fig h2{font:600 21px/1.45 var(--serif);margin:0 0 5px}.fig p{margin:0;color:#d1e0d4;font-size:13px}.modes{display:flex;flex-wrap:wrap;gap:5px;margin:19px 0 16px}.modes button{font:12px/1.4 var(--sans);border:1px solid #80998c;color:#f5f8ee;background:transparent;padding:5px 9px;border-radius:3px}.modes button[aria-pressed=true]{background:#d9ebc0;color:#15392d;border-color:#d9ebc0}.blocks{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}.block{display:grid;grid-template-columns:repeat(2,1fr);gap:2px;padding:2px;background:#2a5046;border:1px solid #658475;border-radius:2px}.block i{height:9px;background:#416253}.block i.on{background:#d5efa8}.fig figcaption{font-size:13px;margin-top:12px;color:#e6efe5;min-height:3.6em}.layout{display:grid;grid-template-columns:182px minmax(0,1fr);gap:54px;border-top:1px solid var(--ink);padding:40px 0 68px}.toc{position:sticky;top:24px;color:var(--muted);font-size:14px;align-self:start}.toc summary{cursor:pointer;color:var(--ink);font-weight:650}.toc nav{border-left:1px solid var(--line);padding-left:14px;margin:15px 0}.toc a{display:block;text-decoration:none;line-height:1.5;padding:6px 0}.toc small{display:block;color:var(--muted);font:12px var(--mono);margin-top:22px}article{max-width:820px;min-width:0}section[id]{margin:0 0 36px;padding:0 0 27px;border-bottom:1px solid var(--line)}article h2{font:650 clamp(24px,3vw,35px)/1.4 var(--serif);letter-spacing:-.03em;margin:5px 0 12px}article h3{font-size:18px;line-height:1.5;margin:23px 0 7px}p{margin:8px 0 14px}b,strong{font-weight:650}.ref{font-size:13px;color:var(--muted)}.ref a{white-space:normal}.formula{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:16px 0}.formula span{padding:6px 13px;background:#e8eee4;color:#254a38;border-radius:3px;font-weight:600}.formula b{color:var(--green)}.note{border-left:3px solid #a46136;padding:9px 15px;background:#f4eee3;margin:18px 0}.note strong{color:#783e22}.tablebox{overflow-x:auto;max-width:100%;margin:17px 0}table{border-collapse:collapse;width:100%;font-size:14px;line-height:1.65}th,td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:top}th{background:#e6ede2;color:#284638}caption{text-align:left;font-weight:650;margin-bottom:7px}.num td,.num th{font-variant-numeric:tabular-nums;white-space:nowrap}.num td:not(:first-child),.num th:not(:first-child){text-align:right}.num td:first-child{font-family:var(--mono);font-size:12px}dl{display:grid;grid-template-columns:max-content 1fr;gap:8px 16px;margin:12px 0}dt{color:var(--green);font-weight:650}dd{margin:0}footer{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding:16px 0 28px;font-size:13px;color:var(--muted)}.jump{position:absolute;left:-10000px}.jump:focus{left:10px;top:10px;background:white;padding:5px}.footerlink{white-space:nowrap}
+@media(max-width:850px){.page{padding:0 26px}.hero{gap:24px}.layout{grid-template-columns:145px minmax(0,1fr);gap:26px}.fig{padding:20px}.hero h1{font-size:46px}}
+@media(max-width:680px){.page{padding:0 18px}.mast{padding:14px 0}.mast button{margin-left:5px}.hero{grid-template-columns:1fr;gap:22px;padding:30px 0}.hero h1{font-size:43px}.lead{font-size:16px}.layout{display:block;padding:16px 0 28px}.toc{position:static;margin-bottom:25px}.toc nav{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px}.toc small{display:none}.fig figcaption{min-height:0}.by{margin-top:12px}dl{grid-template-columns:1fr;gap:2px}dd{margin-bottom:8px}.tablebox th,.tablebox td{padding:8px 6px}.mast b{font-size:13px}.num{font-size:12px}}
+@media print{@page{margin:15mm}body{background:white;color:#111;font-size:10.5pt}.page{max-width:none;padding:0}.mast .actions,.toc,.jump,.modes,.footerlink{display:none}.hero,.layout{display:block;padding:16px 0}.hero h1{font-size:32pt}.hero h1 br{display:none}.fig{display:none}article{max-width:none}.lead{font-size:12pt}.tablebox{overflow:visible}section[id]{margin:0 0 14px;padding:0 0 10px}article h2{font-size:17pt}h2,h3,caption{break-after:avoid}tr,.note,.formula{break-inside:avoid}a{color:inherit}footer{padding:8px 0}}
+</style></head>
+<body id="top"><a class="jump" href="#scale">跳到笔记正文</a><div class="page">
+<header class="mast"><b>魔搭开发者大会 · 演讲精读</b><div class="actions"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SATe56b432f43fa4e09a4b4bc6ea457ed52">原始录音 ↗</a><button id="print" type="button">打印</button></div></header>
+<main><div class="hero"><div><div class="tag">AI INFRA ／ 训推引擎与量化加速</div><h1>Qwen4 如何省下<br><em>每一步推理？</em></h1>
+<p class="lead">读一篇长文时，一个词可能要回看开头的名字，却很少需要重读整篇文章。Daniel Han 用类似的思路拆解 Qwen4：让每个词元只读取相关的上下文、调用少数专家，并从一张大表里取出几行记忆。</p>
+<p class="by">Daniel Han · Unsloth 联合创始人<br>2026 年 12 月 12 日 · 上海 · 线上演讲 · 录音 18 分 56 秒</p></div>
+<figure class="fig"><h2>同一个词元，可以回看哪里？</h2><p>32 个历史词元，顺序从左到右，每框 4 个。浅色表示参与本次注意力计算。</p><div class="modes" aria-label="选择注意力机制" role="group"><button type="button" data-mode="full" aria-pressed="false">全注意力</button><button type="button" data-mode="window" aria-pressed="false">滑动窗口</button><button type="button" data-mode="block" aria-pressed="true">QSA 选块</button></div><div class="blocks" aria-hidden="true" id="blocks"></div><figcaption aria-live="polite" id="figtext">QSA 示例选中两个相距较远的块，共读取 8 个词元。它可以找回窗口以外的内容。</figcaption><noscript><p>全注意力读取全部 32 个位置，宽度为 8 的滑动窗口读取最近 8 个位置。</p></noscript></figure></div>
+<div class="layout"><details class="toc" open><summary>本篇目录</summary><nav aria-label="笔记目录"><a href="#scale">把训练与推理分开看</a><a href="#attention">长文中的注意力</a><a href="#moe">每步用哪些专家</a><a href="#memory">藏在第二层的记忆表</a><a href="#quant">量化怎样衡量质量</a><a href="#local">本地部署的容量账</a><a href="#review">回听与资料</a></nav></details>
+<article>
+<section id="scale"><div class="when">00:46 起 · 02:20 转入缩放规律</div><h2>训练出更好的模型，每次调用要多付多少？</h2>
+<p>Daniel 从缩放规律讲起。给语言模型更多参数、训练数据和计算，测试集上的下一个词元通常更容易预测。研究者用交叉熵损失来描述这种进步，也常把它换算成困惑度（perplexity）。在相同语料和分词方式下，困惑度越低，模型给实际出现的词元分配的概率总体越高。演讲用 Transformer 与早期 LSTM 的对照，引出一个选择：除了加大训练投入，架构本身也能改变这条曲线。</p>
+<p>到了部署阶段，问题换成了「用户每收到一个新词元，机器得做多少工作？」稠密模型的前馈层每步都要用到整组权重。把这组权重做大，单步乘加量和搬运的数据也随之增加。Daniel 想把模型能容纳的参数量做大，同时把每步活跃的计算量控制在接近原来的水平。</p>
+<div class="note"><strong>“成本固定”是一个设计目标。</strong> 即使专家计算量大致持平，选取上下文、读取权重、跨设备通信和等待磁盘仍会花时间。衡量成果时，可以分别看每词元运算量、首词元等待时间、持续生成速度和内存峰值。</div>
+<p class="ref">缩放规律的研究背景见 <a href="https://arxiv.org/abs/2001.08361">Kaplan 等《Scaling Laws for Neural Language Models》</a>。</p></section>
+<section id="attention"><div class="when">06:40 起 · 12:00 后比较 DSA 与 QSA</div><h2>长文中的注意力，怎样跳到相关段落？</h2>
+<p>设输入长为 <i>L</i>。处理整段提示词时，因果全注意力会把每个位置与此前的位置两两比较，比较次数随 <i>L</i> 的平方增长。生成阶段有了键值缓存（KV cache），一个新词元仍需查看约 <i>L</i> 个历史位置。录音里「一百万的平方」说的是整段输入的比较规模。</p>
+<div class="tablebox"><table><caption>同一次查询，三种缩小读取范围的办法</caption><thead><tr><th scope="col">机制</th><th scope="col">怎样选历史</th><th scope="col">带来的取舍</th></tr></thead><tbody>
+<tr><td>滑动窗口</td><td>保留最近的一段固定长度上下文。</td><td>访问连续、工作量可控。距离较远的线索需要通过其他层或机制传过来。</td></tr>
+<tr><td>DSA</td><td>DeepSeek Sparse Attention 用轻量索引器给历史位置评分，挑出得分高的词元。</td><td>能跨很长的距离找线索，命中的位置可能分散。</td></tr>
+<tr><td>QSA</td><td>Qwen Sparse Attention 先给词元块评分，选好块之后，再读取块里的各个词元。</td><td>一个索引能带出相邻位置，便于成组访问；一个块内也可能夹带相关性较低的词元。</td></tr></tbody></table></div>
+<p><strong>Qwen4-35B-A3B 的实际设置</strong>是 4 个词元一块，索引器把块内的键取平均后评分。每次查询最多选择 512 个完整块，即 2,048 个历史位置，再加末尾未满一块的至多 3 个位置。索引器仍需挑选候选块，节约主要来自后续的精细注意力计算。</p>
+<p>这一机制只占模型的一部分。40 层解码器每 4 层一组，前三层用 Gated DeltaNet，把读到的内容逐步更新进固定大小的状态；第四层用 QSA，回到具体位置检索细节。前者适合持续读下去，后者能在需要时重新找到原文。Daniel 用报告中的训练损失曲线说明选块仍能保留较好的学习效果，实际长文检索还要看任务测评。</p>
+<p class="ref">结构与实现见 <a href="https://huggingface.co/blog/qwen4">Hugging Face 架构解读</a>、<a href="https://github.com/deepseek-ai/DeepSeek-V3.2-Exp">DeepSeek-V3.2-Exp</a> 和 <a href="https://github.com/QwenLM/Qwen4">Qwen 官方技术资料</a>。</p></section>
+<section id="moe"><div class="when">08:00–11:20 · 专家路由</div><h2>35B 是容量，3B 是每步激活量</h2>
+<p>注意力在选「读哪段历史」，混合专家（Mixture of Experts，MoE）在选「由哪些前馈网络处理当前词元」。路由器给专家打分，只执行选中的专家，再合并输出。主讲人用矩阵里每行亮起两块来说明稀疏计算：没被选中的块可以跳过，块中的权重仍然存在，下一步可能用得上。</p>
+<div class="formula" aria-label="每个词元的专家路由"><span>256 个路由专家</span><b>→</b><span>选 8 个</span><b>＋</b><span>1 个共享专家</span></div>
+<p>按模型卡口径，Qwen4-35B-A3B 的语言主干约有 350 亿参数，一个词元激活约 30 亿参数。保持选中专家数和单个专家宽度不变时，增加备用专家能扩大容量，主要的专家乘加量仍然相近。代价在别处体现：全部专家需要存储，批量请求可能命中不同专家，分散在多张卡上的专家还要交换数据。</p>
+<p class="ref">参数口径与专家配置见 <a href="https://huggingface.co/Qwen/Qwen4-35B-A3B">Qwen4-35B-A3B 官方模型卡</a>。</p></section>
+<section id="memory"><div class="when">11:20 起 · 14:13 后讨论存储层级</div><h2>约 200 亿参数的表，一步只读 16 行</h2>
+<p>MoE 提供可选的计算路径。另一种扩大容量的办法，是让模型根据眼前的几个词元，直接取回训练中学到的向量。例如处理「人工智能」时，如果分词恰好把它切成几个词元，相邻片段的组合就可以用来生成查表地址。表中存的是参与后续计算的数字向量。</p>
+<p>这里有两个容易混在一起的名称。<strong>Engram</strong> 是 DeepSeek 等研究者提出的条件记忆模块。<strong>Qwen4 的实现</strong>是在第二个解码层使用 n-gram 嵌入表，模型卡把它记为额外约 20B 参数。每个位置由当前及此前的词元构造二元组和三元组，各查 8 行，合计 16 行。表可以很大，单次索取的行数却很小。</p>
+<p>这解释了为什么可以把表放到 SSD 上。推理引擎通过内存映射按需取页，常用页有机会留在主存，GPU 则把更多空间留给活跃权重与上下文缓存。第一次触碰冷页可能要等随机读取；同样的量化文件，冷启动和重复运行会有不同体验。主干之外，官方模型还列出约 2B 参数的多词元预测模块（MTP），部署时应按所用文件核算。</p>
+<p class="ref">查表方法见 <a href="https://arxiv.org/abs/2601.07372">Engram 原始论文</a>，Qwen 的行数与位置见 <a href="https://huggingface.co/blog/qwen4">Qwen4 架构解读</a>，磁盘映射配置见 <a href="https://unsloth.ai/docs/models/qwen4">Unsloth 本地运行指南</a>。</p></section>
+<section id="quant"><div class="when">15:20–18:10 · 动态量化与评测</div><h2>“4 位”和“80%”分别量了什么？</h2>
+<p>理想情况下，把同一组权重从 16 位改存为 4 位，原始权重字节数就是原来的四分之一。真实文件还含量化分组参数、不同精度的层和附加模块。Unsloth 的动态量化会把有限的位数分给对误差更敏感的部分。例如其 MLX 4 位文本版把路由器保留为 BF16，专家的下投影用 5 位，专家的其他主要权重和查表向量用 4 位。这样做可以减少误差沿网络传播。</p>
+<p>演讲末段把体积、困惑度和 Top-1 放在一起比较。看百分比时，先看分母：<strong>Top-1 一致率</strong>统计同一输入位置上，量化版与 BF16 版首选同一个下一词元的比例；<strong>任务准确率</strong>统计测试题答对的比例。两个版本可能采用不同措辞，最后都答对同一道题。</p>
+<div class="tablebox" tabindex="0" role="region" aria-label="量化档位评测，窄屏可横向滚动"><table class="num"><caption>同一模型的四个 GGUF 档位 · Unsloth 发布评测</caption><thead><tr><th scope="col">量化档位</th><th scope="col">下载大小</th><th scope="col">表在盘时的权重</th><th scope="col">Top-1 一致率</th><th scope="col">任务准确率</th></tr></thead><tbody>
+<tr><td>UD-IQ1_S</td><td>21.3 GB</td><td>9.8 GB</td><td>80.10%</td><td>89.6%</td></tr>
+<tr><td>UD-IQ2_XXS</td><td>23.4 GB</td><td>11.9 GB</td><td>84.00%</td><td>93.6%</td></tr>
+<tr><td>UD-IQ3_XXS</td><td>28.7 GB</td><td>17.2 GB</td><td>89.96%</td><td>94.8%</td></tr>
+<tr><td>UD-Q4_K_XL</td><td>36.2 GB</td><td>24.7 GB</td><td>93.20%</td><td>95.0%</td></tr></tbody></table></div>
+<p>任务评测取自 GSM8K、MATH-500、CRUXEval-O、MMLU-Pro，共 300 题，开启思考、每题采样 4 次。BF16 基线为 95.3%。表中 Q4 档比它低约 0.3 个百分点。最紧凑的 IQ1 档有约八成的位置与基线首选相同，任务准确率仍为 89.6%。把任一数字写成「保留 80% 智能」，就丢掉了测量对象。</p>
+<p>n-gram 表也可以独立换精度。Unsloth 在 32K 词元的 WikiText 文档上固定 Q4 主体，换用 Q8 表后，预测分布与基线间的平均 KL 散度下降约 6%；继续提高到 BF16 表，在这项对照中没有进一步改善。这个实验回答了一个实际问题：多出来的文件空间，用在哪一部分最划算？</p>
+<p class="ref">容量、测试设置及完整档位见 <a href="https://unsloth.ai/docs/models/qwen4#quantization-benchmarks">Unsloth 量化评测与本地运行指南</a>。各档位文件见 <a href="https://huggingface.co/unsloth/Qwen4-35B-A3B-GGUF">Unsloth GGUF 仓库</a>。</p></section>
+<section id="local"><div class="when">16:20 起 · 17:20 转入 Mac</div><h2>12 GB 的设备，为什么要下载 23.4 GB？</h2>
+<p><strong>约 200 亿是查表参数量，12 GB 和 18 GB 是不同量化配置的设备容量档位。</strong>以 IQ2_XXS 为例，23.4 GB 的下载中包含一份 11.5 GB 的查表文件；把表留在 SSD，剩余权重约 11.9 GB。IQ3_XXS 同理，28.7 GB 减去 11.5 GB，得到 17.2 GB。文件大小、留在内存的权重、整机运行峰值，回答的是三个问题。</p>
+<p>Unsloth 的设备建议按 RAM 加显存或统一内存列出，18 GB 档配短上下文。权重之外，还需要给运行时、临时缓冲和随上下文增长的缓存留空间。若在一台具体设备上复测，先固定量化版本与提示长度，再分别记录首词元耗时、生成速度和峰值内存，就能看出瓶颈落在读取提示、逐词生成还是存储搬运。</p>
+<h3>一个有硬件条件的 Mac 实例</h3>
+<p>Unsloth 在 <strong>128 GB 统一内存的 MacBook Pro M5 Max</strong> 上测试其 34.0 GB 的 MLX 动态 4 位文本版。使用 MLX 0.32.5，每次生成 128 个词元。提示从 512 延长到 4,096 个词元时，预填充吞吐从 2,711 升到 3,977 词元/秒，生成速度从 75 降到 69 词元/秒，峰值内存由 35.0 升到 36.2 GB。这组数字让「能在 Mac 上运行」变成了可比较的测量结果。</p>
+<div class="note"><strong>回到演讲开头的问题：</strong>Qwen4 把模型容量分散到专家和记忆表里，用路由、选块与查表控制每次访问的范围；量化进一步减少要搬运的字节。最终能多快把一个词元交给用户，取决于这些访问在具体硬件上花多久。</div>
+<p class="ref">设备档位、MLX 文件组成与测速条件见 <a href="https://unsloth.ai/docs/models/qwen4">Unsloth 部署指南</a>。</p></section>
+<section id="review"><div class="when">18:42–18:56 · 主持人收束</div><h2>带着三个问题回听</h2><dl><dt>06:00 左右</dt><dd>当 Daniel 说希望成本保持稳定时，他指向哪个量？把每步运算量与端到端延迟分别记下来。</dd><dt>12:20 左右</dt><dd>同样读 8 个词元，逐个挑 8 个位置，与选 2 个连续的四词元块，内存访问有什么差别？这是演讲图解的小例子。</dd><dt>16:20 左右</dt><dd>听到 20 billion、12 GB 与 18 GB 时，分别对应查表参数、量化档位和哪些设备资源？可对照上面的容量表。</dd></dl>
+<p class="ref">回听入口为 <a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SATe56b432f43fa4e09a4b4bc6ea457ed52">18:56 原始分享</a>。论坛名称与嘉宾见 <a href="https://www.modelscope.cn/posts/439687">魔搭大会分论坛议程</a>、<a href="https://www.modelscope.cn/DevCon2026">大会嘉宾页</a>。</p></section>
+</article></div></main><footer><span>2026 魔搭开发者大会 · AI Infra</span><a class="footerlink" href="#top">回到页首 ↑</a></footer></div>
+<script>
+const caption = document.getElementById('figtext');
+const grid = document.getElementById('blocks');
+const buttons = [...document.querySelectorAll('[data-mode]')];
+const descriptions = {
+  full: '全注意力读取全部 32 个历史位置。随着输入变长，每个新词元能够回看的位置也增加。',
+  window: '窗口宽度取 8，只读取最近 8 个位置。更早的内容在这个注意力层里无法直接读到。',
+  block: 'QSA 示例选中两个相距较远的块，共读取 8 个词元。它可以找回窗口以外的内容。'
+};
+function renderAttention(mode) {
+  grid.replaceChildren();
+  for (let group = 0; group < 8; group++) {
+    const block = document.createElement('span');
+    block.className = 'block';
+    const active = mode === 'full' || (mode === 'window' ? group >= 6 : group === 1 || group === 6);
+    for (let token = 0; token < 4; token++) {
+      const cell = document.createElement('i');
+      if (active) cell.className = 'on';
+      block.append(cell);
+    }
+    grid.append(block);
+  }
+  buttons.forEach(button => button.setAttribute('aria-pressed', String(button.dataset.mode === mode)));
+  caption.textContent = descriptions[mode];
+}
+buttons.forEach(button => button.addEventListener('click', () => renderAttention(button.dataset.mode)));
+renderAttention('block');
+document.getElementById('print').addEventListener('click', () => window.print());
+</script></body></html>

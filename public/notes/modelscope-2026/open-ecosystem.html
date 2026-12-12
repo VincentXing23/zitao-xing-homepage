@@ -1,0 +1,472 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="2026 魔搭开发者大会陈颖达主旨演讲笔记。沿录音时间梳理模型分发、智能体工具、开源框架、多模态创作、开发者激励与 AI 公开赛。">
+<title>从开源模型到可用的 AI 应用 · 陈颖达演讲笔记｜2026 魔搭开发者大会</title>
+<style>
+:root {
+  --paper: #f8f7f2;
+  --surface: #fffefa;
+  --ink: #192c29;
+  --green: #155b4b;
+  --muted: #53645d;
+  --rule: #d5d9cc;
+  --rust: #99452b;
+  --pale: #eaf0e4;
+  --navy: #183e35;
+  --lime: #d8ed9d;
+  --sans: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+  --serif: "STIX Two Text", "Songti SC", "Noto Serif CJK SC", "Source Han Serif SC", "SimSun", Georgia, serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 22px; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 17px/1.85 var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: var(--green); text-decoration-color: #8ea99d; text-underline-offset: .23em; text-decoration-thickness: 1px; }
+a:hover { color: var(--rust); text-decoration-color: currentColor; }
+a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible + label { outline: 3px solid #c86138; outline-offset: 4px; }
+::selection { background: #d5e7af; color: #123b30; }
+h1, h2, h3, p, figure, dl, dd { margin: 0; }
+button, input { font: inherit; }
+button, summary { cursor: pointer; }
+strong { font-weight: 650; }
+.page { width: min(1192px, calc(100% - 100px)); margin-inline: auto; }
+.skip { position: absolute; top: 8px; left: -10000px; z-index: 5; padding: 8px 16px; background: var(--surface); }
+.skip:focus { left: 12px; }
+.masthead { min-height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 18px; border-bottom: 1px solid var(--rule); }
+.mastname { display: inline-flex; align-items: center; gap: 13px; color: var(--ink); text-decoration: none; font-size: 16px; font-weight: 670; letter-spacing: .035em; }
+.folio-mark { position: relative; width: 29px; height: 29px; background: var(--navy); border-radius: 2px; flex: none; }
+.folio-mark::before, .folio-mark::after { content: ""; position: absolute; top: 8px; width: 6px; height: 13px; border: 1.5px solid var(--lime); transform: skewY(-19deg); }
+.folio-mark::before { left: 7px; }
+.folio-mark::after { left: 15px; transform: skewY(19deg); }
+.mast-en { border-left: 1px solid var(--rule); padding-left: 13px; color: var(--muted); font: 12px/1.35 var(--mono); letter-spacing: .06em; }
+.top-actions { display: flex; align-items: center; gap: 21px; color: var(--muted); font-size: 13px; }
+.top-actions a { text-decoration: none; color: var(--green); }
+.print { display: none; background: transparent; border: 1px solid #acb7a8; border-radius: 4px; padding: 5px 13px; color: var(--ink); font-size: 13px; }
+.js .print { display: inline-block; }
+.print:hover { background: var(--pale); }
+.cover { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(330px, .78fr); gap: clamp(28px, 5vw, 88px); align-items: center; padding: 59px 0 52px; }
+.kicker { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; color: var(--rust); font-size: 12px; font-weight: 650; letter-spacing: .1em; }
+.kicker::before { content: ""; width: 27px; height: 3px; background: currentColor; }
+.cover h1 { font: 720 clamp(49px, 5.1vw, 76px)/1.18 var(--serif); letter-spacing: -.045em; margin: 16px 0 19px; }
+.cover h1 span { display: block; color: var(--green); }
+.latin { font-family: "STIX Two Text", Georgia, serif; font-weight: 500; }
+.dek { color: #354b42; font-size: clamp(16px, 1.3vw, 19px); line-height: 1.8; max-width: 35em; }
+.byline { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; margin-top: 22px; color: var(--muted); font-size: 13px; }
+.byline strong { font-size: 16px; color: var(--ink); }
+.byline .venue { border-left: 1px solid #bcc5b6; padding-left: 12px; }
+.scale { color: #f7faed; background: var(--navy); border-radius: 3px; padding: 22px 24px 17px; box-shadow: 6px 6px 0 #dfe5d5; }
+.scale-top { display: flex; justify-content: space-between; align-items: baseline; gap: 6px; }
+.scale-top h2 { font: 630 20px/1.4 var(--serif); letter-spacing: .03em; }
+.scale-top small { font: 10px/1.5 var(--mono); letter-spacing: .06em; color: #c0cfbf; }
+.scale fieldset { border: 0; margin: 13px 0 0; padding: 0; min-width: 0; }
+.sr-only, .scale input { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+.scale label { display: inline-block; font-size: 12px; line-height: 1; padding: 8px 11px; border: 1px solid #66867a; border-radius: 3px; color: #e1e9de; cursor: pointer; }
+.scale input:checked + label { background: #dceac3; border-color: #dceac3; color: #203f34; font-weight: 650; }
+.series { display: none; margin-top: 14px; }
+#models:checked ~ .models, #people:checked ~ .people { display: block; }
+.bars { height: 145px; display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #789486; background: repeating-linear-gradient(to top, transparent 0, transparent 35px, #ffffff15 35px, #ffffff15 36px); }
+.barcell { display: flex; align-items: center; justify-content: flex-end; flex-direction: column; gap: 3px; }
+.val { color: #e8f1df; font: 520 16px/1.3 var(--sans); font-variant-numeric: tabular-nums; }
+.barcell:last-child .val { color: var(--lime); font-size: 21px; font-weight: 650; }
+.stick { display: block; width: 44%; max-width: 58px; height: var(--h); background: #91b5a0; }
+.barcell:first-child .stick { background: #749887; }
+.barcell:last-child .stick { background: var(--lime); }
+.dates { display: grid; grid-template-columns: repeat(3,1fr); text-align: center; margin-top: 7px; font: 11px/1.4 var(--mono); color: #cad8c8; }
+.scale figcaption { margin-top: 14px; border-top: 1px solid #49685a; padding-top: 10px; font-size: 11px; line-height: 1.7; color: #c8d4c5; }
+.scale a { color: #e0ead6; text-decoration-color: #899e8f; }
+.reading { border-top: 2px solid var(--navy); display: grid; grid-template-columns: 208px minmax(0, 1fr); column-gap: clamp(40px, 5.4vw, 85px); }
+.contents { align-self: start; position: sticky; top: 16px; padding-top: 30px; }
+.contents details { background: transparent; }
+.contents summary { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 12px 0; font-size: 14px; font-weight: 660; color: var(--ink); list-style: none; }
+summary::-webkit-details-marker { display: none; }
+.contents summary::after { content: "+"; color: var(--green); font: 17px/1 var(--mono); }
+.contents details[open] summary::after { content: "−"; }
+.contents nav { display: grid; }
+.contents nav a { display: grid; grid-template-columns: 3.5em 1fr; align-items: baseline; gap: 8px; padding: 8px 5px 8px 10px; margin-left: -2px; border-left: 2px solid var(--rule); text-decoration: none; color: var(--muted); font-size: 13px; line-height: 1.55; }
+.contents nav a:hover, .contents nav a[aria-current] { color: var(--green); background: var(--pale); border-left-color: var(--green); }
+.contents nav a[aria-current] { font-weight: 640; }
+.navtime { font: 11px/1.5 var(--mono); color: #626f63; }
+.index-end { display: flex; justify-content: space-between; gap: 10px; padding: 13px 0 0; margin-top: 9px; border-top: 1px solid var(--rule); font-size: 12px; }
+.index-end a { text-decoration: none; }
+.article { max-width: 850px; min-width: 0; }
+.chapter { padding: 36px 0 37px; border-bottom: 1px solid var(--rule); scroll-margin-top: 10px; }
+.timeband { display: flex; align-items: center; gap: 10px; color: var(--rust); font: 600 12px/1.4 var(--mono); letter-spacing: .04em; }
+.timeband::before { content: ""; height: 2px; width: 19px; background: currentColor; }
+.chapter h2, .appendix h2 { font: 680 clamp(25px, 2.4vw, 34px)/1.4 var(--serif); letter-spacing: -.025em; margin: 10px 0 15px; }
+.chapter h3 { margin: 22px 0 5px; font: 650 18px/1.55 var(--sans); }
+.chapter p { margin: 11px 0; }
+.chapter p:first-of-type { margin-top: 0; }
+.chapter p:last-child { margin-bottom: 0; }
+.chapter em { font-style: normal; font-weight: 650; color: var(--green); }
+.refs { display: flex; flex-wrap: wrap; align-items: baseline; gap: 3px 12px; font-size: 12px; line-height: 1.8; color: var(--muted); }
+.chapter .refs { margin: 14px 0 0; }
+.refs a { text-decoration-color: #a8b7a6; }
+.refs a::after { content: " ↗"; font-family: var(--sans); font-size: .88em; }
+.note { margin-top: 17px; border-left: 3px solid #7c9472; padding: 13px 17px; background: var(--pale); font-size: 15px; line-height: 1.8; }
+.note strong { color: var(--green); }
+.metric-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 17px 0; border-block: 1px solid var(--rule); background: #eff2e8; }
+.metric-strip > div { padding: 15px 18px; }
+.metric-strip > div + div { border-left: 1px solid var(--rule); }
+.metric-strip dt { font-size: 13px; color: var(--muted); }
+.metric-strip dd { color: var(--green); font: 610 clamp(24px, 2.3vw, 32px)/1.38 var(--sans); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.smallunit { font-size: .58em; margin-left: .18em; }
+.rows { margin: 13px 0 0; }
+.rows > div { display: grid; grid-template-columns: minmax(124px, .32fr) minmax(0, 1fr); gap: 19px; padding: 13px 0; border-top: 1px solid var(--rule); }
+.rows > div:last-child { border-bottom: 1px solid var(--rule); }
+.rows dt { font-weight: 670; color: var(--ink); line-height: 1.6; }
+.rows dt small { display: block; color: var(--muted); font: 11px/1.6 var(--mono); margin-top: 3px; }
+.rows dd { font-size: 15.5px; line-height: 1.8; }
+.steps { list-style: none; padding: 0; margin: 16px 0; display: grid; grid-template-columns: repeat(3,1fr); border-block: 1px solid #a8b9a6; background: #eff2e9; }
+.steps li { padding: 13px 14px; }
+.steps li + li { border-left: 1px solid var(--rule); }
+.steps b { display: block; color: var(--green); font-size: 15px; }
+.steps span { display: block; color: var(--muted); font-size: 13px; line-height: 1.7; margin-top: 3px; }
+.toolshelf { margin-top: 14px; }
+.toolshelf > div { border-top: 1px solid var(--rule); padding: 15px 0; }
+.toolshelf > div:last-child { border-bottom: 1px solid var(--rule); }
+.toolshelf dt { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; color: var(--green); font-weight: 680; }
+.toolshelf dt small { font: 550 13px/1.5 var(--sans); color: var(--rust); }
+.toolshelf dd { font-size: 15.5px; margin-top: 4px; line-height: 1.8; }
+.toolshelf dd a, .rows dd a { white-space: nowrap; font-size: 12px; }
+.schedule { border-left: 2px solid #a8bba2; margin: 15px 0 0 4px; padding: 0 0 0 18px; list-style: none; }
+.schedule li { position: relative; margin: 0 0 9px; display: grid; grid-template-columns: 145px minmax(0,1fr); gap: 12px; align-items: baseline; font-size: 15px; line-height: 1.7; }
+.schedule li::before { position: absolute; content: ""; width: 8px; height: 8px; border: 2px solid #829a78; border-radius: 50%; background: var(--paper); left: -23px; top: .6em; }
+.schedule time { font-weight: 620; color: var(--green); font-variant-numeric: tabular-nums; }
+.appendix { padding: 22px 0 34px; }
+.appendix summary { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; font: 650 20px/1.5 var(--serif); list-style: none; }
+.appendix summary::after { content: "＋"; font: 16px/1 var(--sans); color: var(--green); }
+.appendix details[open] summary::after { content: "−"; }
+.appendix table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0 0; }
+.appendix th, .appendix td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.appendix th { color: var(--muted); font-size: 12px; background: #eef1e8; }
+.appendix td:first-child { white-space: nowrap; font: 12px/2 var(--mono); color: var(--rust); }
+.appendix td:last-child { font-weight: 620; }
+.footer { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; border-top: 2px solid var(--navy); padding: 18px 0 26px; font-size: 12px; color: var(--muted); }
+.footer span { margin-right: 8px; }
+code { font: .87em/1.55 var(--mono); overflow-wrap: anywhere; color: var(--green); }
+@media (max-width: 990px) {
+  .page { width: calc(100% - 64px); }
+  .cover { gap: 27px; grid-template-columns: minmax(0,1.18fr) minmax(290px,.82fr); }
+  .reading { grid-template-columns: 174px minmax(0,1fr); column-gap: 31px; }
+  .cover h1 { font-size: clamp(45px,5.6vw,56px); }
+  .scale { padding: 18px; }
+}
+@media (max-width: 760px) {
+  html { scroll-padding-top: 52px; }
+  .page { width: calc(100% - 38px); }
+  .masthead { min-height: 60px; }
+  .mast-en { display: none; }
+  .top-actions { gap: 13px; }
+  .cover { padding: 31px 0 28px; grid-template-columns: 1fr; gap: 23px; }
+  .cover h1 { font-size: clamp(41px,8.1vw,62px); margin: 14px 0; }
+  .byline { margin-top: 15px; }
+  .scale { padding: 15px 18px 11px; }
+  .scale fieldset { margin-top: 9px; }
+  .series { margin-top: 8px; }
+  .bars { height: 107px; }
+  .scale figcaption { margin-top: 9px; padding-top: 7px; }
+  .reading { display: block; }
+  .contents { position: sticky; top: 0; z-index: 2; background: var(--paper); padding-top: 0; border-bottom: 1px solid var(--rule); }
+  .contents summary { padding: 14px 0; }
+  .contents nav { grid-template-columns: repeat(2,1fr); gap: 1px 9px; }
+  .contents .index-end { margin-bottom: 12px; }
+  .article { max-width: none; }
+  .chapter { padding: 26px 0; }
+  .chapter h2 { margin: 9px 0 12px; }
+  .schedule li { grid-template-columns: 125px minmax(0,1fr); }
+}
+@media (max-width: 470px) {
+  body { font-size: 16px; line-height: 1.83; }
+  .page { width: calc(100% - 32px); }
+  .mastname { font-size: 14px; gap: 8px; }
+  .folio-mark { width: 27px; }
+  .print { padding: 4px 9px; }
+  .top-actions { font-size: 12px; gap: 10px; }
+  .byline .venue { border: 0; padding-left: 0; flex-basis: 100%; }
+  .rows > div { grid-template-columns: 1fr; gap: 3px; padding: 12px 0; }
+  .rows dt small { display: inline; margin-left: 7px; }
+  .steps { grid-template-columns: 1fr; }
+  .steps li { padding: 8px 13px; }
+  .steps li + li { border-left: 0; border-top: 1px solid var(--rule); }
+  .steps span { margin-top: 0; }
+  .metric-strip > div { padding: 11px 12px; }
+  .schedule li { display: block; }
+  .schedule time { display: block; }
+  .note { padding: 10px 13px; }
+  .appendix td, .appendix th { padding: 7px 4px; }
+}
+@media (max-width: 355px) {
+  .cover h1 { font-size: 35px; }
+  .contents nav { grid-template-columns: 1fr; }
+}
+@page { size: A4; margin: 16mm 18mm; }
+@media print {
+  :root { --paper: white; --surface: white; --ink: #14231e; --rule: #b7bfb4; }
+  body { background: white; font-size: 10.7pt; line-height: 1.56; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { width: 100%; }
+  .skip, .top-actions, .contents, .footer a, .scale input, .scale label { display: none !important; }
+  .masthead { min-height: 28px; }
+  .mast-en { display: inline; }
+  .cover { display: block; padding: 16px 0 15px; }
+  .cover h1 { font-size: 29pt; margin: 8px 0; }
+  .cover h1 span { display: inline; }
+  .dek { max-width: none; font-size: 12pt; }
+  .byline { margin-top: 6px; }
+  .scale { margin-top: 11px; padding: 9px 12px; box-shadow: none; background: #ecf1e7; color: var(--ink); }
+  .scale-top small, .dates, .val, .barcell:last-child .val, .scale figcaption, .scale a { color: var(--ink); }
+  .scale fieldset, .scale .series { margin: 0; }
+  .scale .series { display: block !important; }
+  .print-series-label { position: static; width: auto; height: auto; clip-path: none; margin: 0; white-space: normal; }
+  .scale .series { display: grid !important; grid-template-columns: 75px 1fr; align-items: center; font-size: 9pt; }
+  .scale .bars { height: auto; background: transparent; border: 0; }
+  .scale .val, .scale .barcell:last-child .val { font-size: 10pt; }
+  .scale .stick, .scale .series .dates { display: none; }
+  .scale .barcell { flex-direction: row; justify-content: center; }
+  .scale .barcell::before { content: attr(data-date); font: 7.5pt var(--mono); color: var(--muted); }
+  .scale figcaption { padding-top: 3px; margin-top: 4px; font-size: 8pt; }
+  .reading, .article { display: block; max-width: none; }
+  .chapter { padding: 12px 0 14px; }
+  .chapter h2 { font-size: 18pt; margin: 4px 0 7px; }
+  .chapter h3 { font-size: 12pt; margin-top: 9px; }
+  .chapter h2, .chapter h3, .timeband, .toolshelf dt { break-after: avoid; }
+  .chapter p { margin: 6px 0; orphans: 2; widows: 2; }
+  .note, .metric-strip, .rows > div, .toolshelf > div, .schedule li, .steps, .appendix tr { break-inside: avoid; }
+  .rows > div, .toolshelf > div { padding: 6px 0; }
+  .rows dd, .toolshelf dd, .note, .steps span, .schedule li { font-size: 10pt; }
+  .chapter .refs { font-size: 8pt; margin-top: 5px; }
+  .appendix { padding: 9px 0; }
+  .appendix { break-inside: avoid; }
+  .appendix summary { break-after: avoid; }
+  .appendix table { font-size: 9pt; }
+  .footer { padding: 8px 0; }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#origin">跳到笔记正文</a>
+<header class="page masthead">
+  <a class="mastname" href="#top"><span aria-hidden="true" class="folio-mark"></span>魔搭开发者大会<span class="mast-en" lang="en">ModelScope DevCon</span></a>
+  <div class="top-actions"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">原始录音 ↗</a><button class="print" type="button" id="print">打印笔记</button></div>
+</header>
+<main class="page">
+<div class="cover">
+  <div>
+    <div class="kicker"><time datetime="2026-12-12">2026.12.12</time><span>／</span><span>主旨演讲笔记</span></div>
+    <h1>从开源模型<span>到可用的 <b class="latin" lang="en">AI</b> 应用</span></h1>
+    <p class="dek">模型权重公开后，怎样让懂行业的人用它解决自己的问题？陈颖达从魔搭的模型库讲起，沿着一次下载，讲到工具调用、模型训练，以及一件作品如何被下一个人接着用。</p>
+    <div class="byline"><strong>陈颖达</strong><span>魔搭社区技术与产品负责人</span><span class="venue">上海 · 西岸艺术中心 N 馆</span></div>
+  </div>
+  <figure class="scale" aria-labelledby="scale-title">
+    <div class="scale-top"><h2 id="scale-title">魔搭社区的规模</h2><small>2025.06 — 2026.12</small></div>
+    <fieldset><legend class="sr-only">选择展示的指标</legend>
+      <input type="radio" name="metric" id="models" checked><label for="models">托管模型</label>
+      <input type="radio" name="metric" id="people"><label for="people">开发者</label>
+      <div class="series models" aria-label="开源模型数量">
+        <span class="sr-only print-series-label">开源模型</span>
+        <div class="bars">
+          <div class="barcell" data-date="2025.06"><span class="sr-only">2025 年 6 月</span><span class="val">7 万+</span><i class="stick" style="--h:16.8%" aria-hidden="true"></i></div>
+          <div class="barcell" data-date="2026.09"><span class="sr-only">2026 年 9 月</span><span class="val">25 万+</span><i class="stick" style="--h:60%" aria-hidden="true"></i></div>
+          <div class="barcell" data-date="2026.12"><span class="sr-only">2026 年 12 月</span><span class="val">30 万+</span><i class="stick" style="--h:72%" aria-hidden="true"></i></div>
+        </div>
+        <div class="dates" aria-hidden="true"><span>2025.06</span><span>2026.09</span><span>2026.12</span></div>
+      </div>
+      <div class="series people" aria-label="社区开发者人数">
+        <span class="sr-only print-series-label">开发者</span>
+        <div class="bars">
+          <div class="barcell" data-date="2025.06"><span class="sr-only">2025 年 6 月</span><span class="val">1600 万+</span><i class="stick" style="--h:32.91%" aria-hidden="true"></i></div>
+          <div class="barcell" data-date="2026.09"><span class="sr-only">2026 年 9 月</span><span class="val">3300 万</span><i class="stick" style="--h:67.89%" aria-hidden="true"></i></div>
+          <div class="barcell" data-date="2026.12"><span class="sr-only">2026 年 12 月</span><span class="val">3500 万+</span><i class="stick" style="--h:72%" aria-hidden="true"></i></div>
+        </div>
+        <div class="dates" aria-hidden="true"><span>2025.06</span><span>2026.09</span><span>2026.12</span></div>
+      </div>
+    </fieldset>
+    <figcaption>各期数据依次取自 <a href="https://www.xinhuanet.com/tech/20250630/8e3bcb9bc1be4fd9986a5a3811b62882/c.html">新华社</a>、<a href="https://data.alibabagroup.com/ecms-files/1448640963/bd2b32c8-a4c7-4764-817d-1c121891206f/%E9%98%BF%E9%87%8C%E5%B7%B4%E5%B7%B4AI%E5%90%91%E5%96%84%E8%A1%8C%E5%8A%A8%E6%8A%A5%E5%91%8A2026.pdf#page=36">阿里巴巴报告</a>与<a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">本场演讲</a>。</figcaption>
+  </figure>
+</div>
+<div class="reading">
+<aside class="contents" aria-label="笔记导航">
+  <details id="contents" open><summary>按录音时间阅读</summary>
+    <nav aria-label="演讲目录">
+      <a href="#origin"><span class="navtime">01:06</span>开源社区的起点</a>
+      <a href="#delivery"><span class="navtime">05:51</span>模型怎样分发</a>
+      <a href="#agents"><span class="navtime">07:21</span>智能体与创空间</a>
+      <a href="#openapi"><span class="navtime">09:50</span>给程序使用的接口</a>
+      <a href="#toolchain"><span class="navtime">12:20</span>训练、评测与部署</a>
+      <a href="#creative"><span class="navtime">16:59</span>创作与算力</a>
+      <a href="#developers"><span class="navtime">20:06</span>贡献、简历与公开赛</a>
+    </nav>
+    <div class="index-end"><a href="#terms">听写词条对照 ↓</a><span>全长 23:53</span></div>
+  </details>
+</aside>
+<article class="article" aria-label="魔搭社区开源 AI 生态建设与技术进展详细笔记">
+<section class="chapter" id="origin" aria-labelledby="t-origin">
+  <div class="timeband">01:06 — 05:50</div>
+  <h2 id="t-origin">让懂问题的人也能定制模型</h2>
+  <p>陈颖达先回顾了几条同时向前发展的技术路线。大语言模型让人能用自然语言交代任务，多模态模型又能读图、听声音。到了智能体（Agent），模型还要查询外部信息、调用工具，并根据结果决定下一步。每多一种能力，开发者就多一种把专业知识用起来的办法。</p>
+  <p>魔搭在 2022 年 11 月初上线，当时提出的目标是“模型即服务”（MaaS）。作者把模型、用法和示例放在一起，后来者可以先体验、再下载，换上自己的数据继续训练。同月月底，ChatGPT 面世。此后几轮技术更替，社区承担的工作也从托管权重逐步扩展到运行模型、共享工具和交付应用。</p>
+  <div class="refs"><a href="https://developer.aliyun.com/article/1223238">陈颖达谈魔搭的平台设计</a><a href="https://modelscope.csdn.net/68ba5615ecd6453c2ff73a74.html">魔搭社区讲者介绍</a><a href="https://openai.com/index/chatgpt/">ChatGPT 发布记录</a></div>
+  <p>到这场演讲时，魔搭已托管<strong>超过 30 万个开源模型</strong>，服务<strong>超过 3500 万名开发者</strong>。阿里巴巴的《AI 向善行动报告》记录了其中一位开发者的故事。在魔搭参与发起的公益挑战赛里，一位构音障碍开发者用通义千问语音模型做出“燃言”，并借助 AI 完成了自己的第一次公开演讲。</p>
+  <div class="refs"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">录音 03:47 起 · 社区规模</a><a href="https://data.alibabagroup.com/ecms-files/1448640963/bd2b32c8-a4c7-4764-817d-1c121891206f/%E9%98%BF%E9%87%8C%E5%B7%B4%E5%B7%B4AI%E5%90%91%E5%96%84%E8%A1%8C%E5%8A%A8%E6%8A%A5%E5%91%8A2026.pdf#page=36">《AI 向善行动报告 2026》· 魔搭社区</a></div>
+</section>
+<section class="chapter" id="delivery" aria-labelledby="t-delivery">
+  <div class="timeband">05:51 — 07:21</div>
+  <h2 id="t-delivery">一次模型下载，背后有哪几件事</h2>
+  <p>开发者在模型库里选定一个版本，程序先查询仓库里的文件，再传输权重，最后把它们加载到计算设备。对应到平台，存储要能放下大文件，网络要能承受集中下载，数据管理要让模型、版本和用法对得上，算力要能让拿到模型的人跑起第一个样例。</p>
+  <p>陈颖达说，魔搭每天处理来自超过 <strong>36 万个 IP 地址</strong>的下载请求。一个模型可以分成多个权重文件，同一位开发者也会发起多次请求。对平台来说，这些请求一方面考验分发容量，另一方面也考验接口在高负荷下的响应速度。</p>
+  <dl class="metric-strip">
+    <div><dt>平台下载请求 · 每天</dt><dd>2.5 亿+ <span class="smallunit">次</span></dd></div>
+    <div><dt>平台开放接口 · 平均响应</dt><dd>几十<span class="smallunit">毫秒</span></dd></div>
+  </dl>
+  <p>对使用者来说，查到文件、传完权重、得到模型的第一个输出，是三个不同的时刻。这里的几十毫秒衡量的是平台回答接口请求的速度。权重大小、网络带宽、推理设备还会影响后面两个时刻。</p>
+  <div class="refs"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">录音 06:57 起 · 分发与响应时间</a><a href="https://www.modelscope.cn/learn/7279">魔搭官方模型与数据集使用教程</a></div>
+</section>
+<section class="chapter" id="agents" aria-labelledby="t-agents">
+  <div class="timeband">07:21 — 09:50</div>
+  <h2 id="t-agents">MCP、Skills 和创空间各做什么</h2>
+  <p>一个模型可以解释怎样查火车票。要回答“明天上海到杭州哪班车还有座”，它还得拿到指定日期的车次和余票。陈颖达从模型分发转到智能体时，谈的正是这一步。魔搭把外部工具、做事步骤、可运行的智能体和给人用的应用放在不同入口。</p>
+  <dl class="rows">
+    <div><dt>MCP 广场<small>外部工具</small></dt><dd>MCP（模型上下文协议）让智能体按约定的方式调用外部服务。现场披露，广场已聚合超过 <strong>1.5 万个 MCP 服务</strong>，并提供免费托管。魔搭托管的 MCP 服务<strong>累计调用超过 28 亿次</strong>。</dd></div>
+    <div><dt>Skills 中心<small>可复用的做法</small></dt><dd>一个 Skill 可以把完成任务所需的步骤、脚本和示例打包。以出行助手为例，查询工具负责取回余票，技能可以约定先确认日期，再按到达时间整理选项。现场提到，中心已汇集<strong>超过 8 万个技能</strong>。</dd></div>
+    <div><dt>AgentHub 与实验场<small>智能体模板与运行环境</small></dt><dd>作者可以分享不同框架的智能体模板。其他开发者把模板放进 Agent 实验场，选择模型，接上工具和技能，直接在云端运行，再调整组合。</dd></div>
+    <div><dt>创空间 Studio<small>交互应用</small></dt><dd>创空间把代码部署成别人可以打开的网页。作者可以分享一个能运行的演示，也可以用部署工具自动更新它。陈颖达在 09:34 之后提到，过去六个月创空间内 AI 应用的增幅已<strong>超过 80%</strong>。</dd></div>
+  </dl>
+  <div class="refs"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">录音 08:17 起 · 服务与调用量</a><a href="https://www.modelscope.cn/mcp">MCP 广场</a><a href="https://www.modelscope.cn/skills">Skills 中心</a><a href="https://www.modelscope.cn/agents">AgentHub</a><a href="https://www.modelscope.cn/posts/437204">创空间部署说明</a><a href="https://github.com/drfccv/mcp-server-12306">火车票查询工具示例</a></div>
+</section>
+<section class="chapter" id="openapi" aria-labelledby="t-openapi">
+  <div class="timeband">09:50 — 12:19</div>
+  <h2 id="t-openapi">让程序也能找到、读懂和使用模型</h2>
+  <p>过去，人要在浏览器里搜索、点进模型页，再决定能否使用。把这几步交给研发流水线或智能体，平台就要提供机器能读的说明，以及程序能直接调用的接口。陈颖达给出的现场数字是<strong>已开放超过 100 个核心接口，每日调用超过 500 万次</strong>。他还提出，今后新增平台功能时同步开放相应接口。</p>
+  <ol class="steps" aria-label="程序获取平台资源的三个环节">
+    <li><b>发现资源</b><span>按任务、框架或许可条件检索模型和数据集。</span></li>
+    <li><b>读取说明</b><span>获取模型卡、版本和使用示例，判断是否适合当前任务。</span></li>
+    <li><b>执行操作</b><span>程序访问仓库、获取文件，或部署需要的工具服务。</span></li>
+  </ol>
+  <p>魔搭在 <code>llms.txt</code> 中列出了各类资源的入口。给模型、数据集、创空间、论文或文档详情页的地址加上 <code>.md</code>，就能取得 Markdown 文本。应用若要代用户访问资源，则可通过 OAuth 2.0 请求指定范围的授权。这样，检索一个公开模型和读取某位用户授权的仓库，可以由同一个应用完成。</p>
+  <div class="note"><strong>OpenAPI 与 API-Inference 各管一件事。</strong> 前者用来查模型、读仓库、管资源。后者把输入发给已经部署的模型，取回生成结果。把模型接入一个产品时，开发者可能两者都会用到。</div>
+  <div class="refs"><a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">录音 10:59 起 · 接口统计</a><a href="https://developer.aliyun.com/article/1711490">魔搭 OpenAPI 与 OAuth 说明</a><a href="https://modelscope.cn/llms.txt">魔搭机器可读索引</a><a href="https://www.modelscope.cn/posts/440104">推理调用与平台集成示例</a></div>
+</section>
+<section class="chapter" id="toolchain" aria-labelledby="t-toolchain">
+  <div class="timeband">12:20 — 16:59</div>
+  <h2 id="t-toolchain">从训练到上线，开发者需要哪些工具</h2>
+  <p>模型仓库解决了“从哪里取得权重”。下一步要用自己的数据调整模型，检验效果，再让它在目标设备上运行。陈颖达以 MS-SWIFT 和 DiffSynth-Studio 介绍了两类训练任务，魔搭的 EvalScope 则补上了评测这一步。</p>
+  <dl class="toolshelf">
+    <div><dt>MS-SWIFT <small>大模型训练与微调</small></dt><dd>研究者可以在同一套框架里组织数据、做监督微调或强化学习，并导出训练结果。比如给语言模型补充行业问答，训练好的权重可以在社区发布，也可以接上 vLLM、SGLang 等推理引擎，部署成可调用的服务。 <a href="https://github.com/modelscope/ms-swift">项目仓库 ↗</a></dd></div>
+    <div><dt>DiffSynth-Studio <small>扩散模型的训练与推理</small></dt><dd>它为图像、视频等生成模型提供推理和训练流程。做视频研究的人可以沿用已有的模型加载和生成代码，把精力放在要改变的环节，例如画面控制或镜头运动。同一个引擎也支撑了魔搭 AIGC 专区。 <a href="https://github.com/modelscope/DiffSynth-Studio/blob/main/README_zh.md">项目说明 ↗</a></dd></div>
+    <div><dt>EvalScope <small>评测</small></dt><dd>换过训练数据、微调方法或部署方式之后，需要知道效果怎样变化。魔搭的 EvalScope 可以用同一组题评估模型能力，也能对推理服务做性能测试。 <a href="https://github.com/modelscope/evalscope">项目仓库 ↗</a></dd></div>
+  </dl>
+  <p>据陈颖达在 13:11 起的介绍，团队能统计到的 MS-SWIFT 相关学术研究与开源研发工作已超过 350 项，一些成果又以模型的形式回到社区。顶会论文和技术报告留下了引用，而开发者在自己电脑上反复调试，或在业务里用框架解决一个小问题，这些工作很少留下论文记录。 <a href="https://shareaudio.iflyrec.com/appShare/share.html?audioId=SAT065c630712dd4e17a725f8e2a59039b6">录音 13:11–14:55</a></p>
+  <h3>三个还在推进的方向</h3>
+  <p><strong>共享基座做训练。</strong> Twinkle 把模型放在服务端，客户端提交自己的训练逻辑。多个任务可以复用同一份基座权重，分别训练自己的适配参数。团队也可以部署开源的服务端，把这套训练服务放进自己的计算环境。 <a href="https://modelscope.github.io/twinkle-web/zh/docs/usage-guide/server-and-client/overview/">Twinkle 架构说明</a></p>
+  <p><strong>接入物理世界。</strong> 当输入变成持续变化的传感器信号，模型就需要在行动后再次观察。魔搭的 LeapFlow 项目给出了一个具体实现。摄像头或设备上报事件，系统根据上下文选择动作，执行结果再进入下一轮判断。 <a href="https://github.com/modelscope/leapflow">LeapFlow 项目说明</a></p>
+  <p><strong>按设备预算压缩权重。</strong> EntroPack 把量化与熵编码结合起来。开发者可以设定每个参数平均使用多少比特，在文件体积与权重重建精度之间取舍。这样，同一个模型就有机会适配容量不同的设备。 <a href="https://github.com/modelscope/entropack">EntroPack 项目说明</a></p>
+</section>
+<section class="chapter" id="creative" aria-labelledby="t-creative">
+  <div class="timeband">16:59 — 20:05</div>
+  <h2 id="t-creative">设计师从一组自己的素材开始</h2>
+  <p>同一套开源工具到了设计师手里，入口可以变成一个网页。在魔搭 <strong>AIGC 专区</strong>，创作者选择模型，输入提示词或参考素材，生成图片、视频或音乐。有个人风格需求时，还可以上传自己的素材训练 <strong>LoRA</strong>。这种做法把相对小的一组适配参数叠加到基座模型上，便于分享，也便于别人选择使用。</p>
+  <p>以社区的潮玩手办设计活动为例，参赛者可以训练一种手办风格的 LoRA，再用它生成原创角色。作品公开后，下一位创作者既能看到成图，也能拿到风格模型继续尝试。演讲里所说的“回馈社区”，在这里有了具体的交付物。</p>
+  <div class="refs"><a href="https://www.modelscope.cn/aigc">魔搭 AIGC 专区</a><a href="https://www.modelscope.cn/events/226/%E6%AF%94%E8%B5%9B%E7%AE%80%E4%BB%8B">潮玩风格 LoRA 活动说明</a></div>
+  <p>如果还想把角色画面做成短片，社区的 FlowBench 可以把生图和图生视频接在同一个工作流里。官方示例先用 Qwen-Image 出图，选取其中几张，再交给 Wan 生成视频。创作者可以连同这些步骤一起分享作品。 <a href="https://modelscope.csdn.net/68cccfe0a6dc56200e86915f.html">FlowBench 工作流示例</a></p>
+  <h3>三种使用算力的方式</h3>
+  <p>想改代码、逐步观察中间结果，可以打开云端 <strong>Notebook</strong>。魔搭列出的机型包括配有 <strong>192 GB 显存</strong>的 GPU 环境，这个数字描述单个实例的显存容量。想让别人体验成品，可以把应用放到<strong>创空间</strong>。产品只需要模型输出时，则可以通过 <strong>API-Inference</strong> 调用平台上已经部署的开源模型。</p>
+  <p>陈颖达还希望把训练和评测进一步做成在线服务，并引入更多算力伙伴和国产算力。如果这些环节都能在平台上完成，开发者第一次试用模型时就能少花一些时间配置环境，把精力留给比较效果和改进应用。</p>
+  <div class="refs"><a href="https://modelscope.cn/">魔搭 Notebook 算力规格</a><a href="https://www.modelscope.cn/posts/438459">192 GB 显存实例记录</a><a href="https://www.modelscope.cn/posts/437204">创空间与在线推理说明</a></div>
+</section>
+<section class="chapter" id="developers" aria-labelledby="t-developers">
+  <div class="timeband">20:06 — 23:53</div>
+  <h2 id="t-developers">一次开源贡献，怎样变成下一次机会</h2>
+  <p><strong>魔粒把贡献换成下一次实验的资源。</strong> 魔搭为登录用户提供日常额度，也会根据作品、模型、数据集、工具和文章的使用或互动情况发放奖励。获得的魔粒可用于 API-Inference 调用，以及 AIGC 专区的图像、视频、音频生成和模型训练。官方规则区分短期魔粒和长期魔粒，有效期分别为 24 小时和 90 天。</p>
+  <div class="refs"><a href="https://www.modelscope.cn/posts/435591">魔粒获取、有效期与使用规则</a></div>
+  <p><strong>超级简历把经历连到作品。</strong> 读一份这样的简历，可以点进模型仓库下载权重，打开论文了解方法，再到创空间亲手试用应用。贡献者写下“做过什么”，读者也能看到“做出来是什么样”。这些记录既能用来求职，也方便同行找到适合合作的人。</p>
+  <div class="refs"><a href="https://modelscope.cn/">魔搭社区 · 超级简历入口</a></div>
+  <h3>魔搭 AI 公开赛 2027</h3>
+  <p>演讲结尾宣布启动新一届公开赛。一线开源项目和实验室把正在解决的课题带到赛场，参与者和项目维护者一起做出可运行、可复现的成果。赛事官网列有 SGLang、vLLM 等社区参与的题目，例如为智能体的多轮请求管理缓存，或加速扩散模型的推理。</p>
+  <p>按赛事官网的安排，个人可以独立参赛，也可以组成最多三人的团队。作品需在魔搭和 GitHub 双向关联，提交代码、文档和复现材料。赛程按北京时间推进。</p>
+  <ul class="schedule">
+    <li><time datetime="2027-01-10T18:00:00+08:00">1 月 10 日 18:00</time><span>报名截止，主办方滚动初筛。</span></li>
+    <li><time datetime="2027-03">3 月上旬</time><span>提交最终作品、实验结果与复现说明。</span></li>
+    <li><time datetime="2027-03">3 月中旬至下旬</time><span>先评出各课题优胜团队，再进行总决赛答辩。</span></li>
+  </ul>
+  <div class="refs"><a href="https://modelscope.cn/active/AIHT2027">公开赛官网与完整赛题</a><a href="https://www.modelscope.cn/posts/440104">官方作品提交指南</a></div>
+  <p>临近结束，陈颖达提起 ModelScope 这个名字，把它解释成一个“模型万花筒”。四年前团队想让更多人看见模型的可能，如今回头看，最让他在意的是这些模型背后的开发者。他把舞台交给了来到现场的开发者代表。</p>
+</section>
+<div class="appendix" id="terms">
+  <details id="term-table"><summary>听写词条对照</summary>
+    <table>
+      <caption class="sr-only">部分易误听的名称及其在报告中的含义</caption>
+      <thead><tr><th scope="col">录音位置</th><th scope="col">分享页写法</th><th scope="col">对应名称或含义</th></tr></thead>
+      <tbody>
+        <tr><td>00:00 起</td><td>陈宇达</td><td>陈颖达，魔搭社区技术与产品负责人</td></tr>
+        <tr><td>06:57 起</td><td>VIP 渠道、累计下载</td><td>下载请求的来源 IP，以及每日请求量</td></tr>
+        <tr><td>08:17 起</td><td>中心广场／AI 应用中心</td><td>MCP 广场，聚合和托管工具服务</td></tr>
+        <tr><td>08:30 起</td><td>急救中心、8 万个场景</td><td>Skills 中心，超过 8 万个技能</td></tr>
+        <tr><td>08:30 起</td><td>3 月下载量超过 250 万</td><td>技能下载量超过 250 万次，录音中的统计周期难以辨清</td></tr>
+        <tr><td>11:02 起</td><td>电动车调用</td><td>魔搭平台接口的每日调用</td></tr>
+        <tr><td>13:11 起</td><td>SwanLab、Diffusers</td><td>这两段举例的魔搭项目是 MS-SWIFT 和 DiffSynth-Studio</td></tr>
+        <tr><td>17:55 起</td><td>ModelScope Center</td><td>魔搭 AIGC 专区</td></tr>
+        <tr><td>19:00 前后</td><td>190 多款选型</td><td>在线开发环境的显存规格，官方列有 192 GB 机型</td></tr>
+        <tr><td>20:33 起</td><td>魔力</td><td>魔粒，社区的算力激励积分</td></tr>
+        <tr><td>22:06 起</td><td>一线热门课程</td><td>由一线开源项目、实验室提出的课题</td></tr>
+      </tbody>
+    </table>
+  </details>
+</div>
+</article>
+</div>
+</main>
+<footer class="page footer">
+  <div><span>2026 魔搭开发者大会 · 主旨演讲</span><a href="https://www.modelscope.cn/posts/439929">大会主论坛议程</a></div>
+  <a href="#top">回到页首 ↑</a>
+</footer>
+<script>
+document.documentElement.classList.add("js");
+const contents = document.getElementById("contents");
+const narrow = window.matchMedia("(max-width: 760px)");
+function adjustContents() { contents.open = !narrow.matches; }
+adjustContents();
+narrow.addEventListener("change", adjustContents);
+const navLinks = Array.from(contents.querySelectorAll("nav a"));
+const chapters = navLinks.map(link => document.getElementById(link.hash.slice(1)));
+let scheduled = false;
+function highlightChapter() {
+  const edge = Math.min(180, window.innerHeight * 0.28);
+  let active = 0;
+  chapters.forEach((section, index) => {
+    if (section.getBoundingClientRect().top <= edge) active = index;
+  });
+  navLinks.forEach((link, index) => {
+    if (index === active) link.setAttribute("aria-current", "location");
+    else link.removeAttribute("aria-current");
+  });
+  scheduled = false;
+}
+function scheduleHighlight() {
+  if (!scheduled) {
+    scheduled = true;
+    requestAnimationFrame(highlightChapter);
+  }
+}
+window.addEventListener("scroll", scheduleHighlight, {passive: true});
+window.addEventListener("resize", scheduleHighlight, {passive: true});
+highlightChapter();
+const terms = document.getElementById("term-table");
+function showTerms() {
+  if (location.hash === "#terms") terms.open = true;
+}
+contents.querySelector('a[href="#terms"]').addEventListener("click", () => { terms.open = true; });
+contents.addEventListener("click", event => {
+  if (narrow.matches && event.target.closest("a[href^='#']")) contents.open = false;
+});
+window.addEventListener("hashchange", showTerms);
+showTerms();
+document.getElementById("print").addEventListener("click", () => window.print());
+let termsWereOpen;
+window.addEventListener("beforeprint", () => { termsWereOpen = terms.open; terms.open = true; });
+window.addEventListener("afterprint", () => { terms.open = Boolean(termsWereOpen); });
+</script>
+</body>
+</html>
